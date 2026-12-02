@@ -224,7 +224,7 @@ class HashMap:
 
     def get_keys_and_values(self) -> DynamicArray:
         """
-        TODO: Write this implementation
+        This method returns a dynamic array where each index contains a tuple of a key/value pair stored in the hash map.
         """
         new_da = DynamicArray()
         # Iterates through buckets, stores the key and value in a tuple and appends that tuple to the new DA
