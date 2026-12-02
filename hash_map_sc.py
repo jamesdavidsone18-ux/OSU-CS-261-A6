@@ -114,23 +114,23 @@ class HashMap:
         new table, the hash table links are rehashed. If new_capacity is 1 or more, checks to make sure it is a prime
         number. If not, changes it to the next highest prime number.
         """
-        #Checks if new capacity is < 1, if so exits without doing anything
+        # hecks if new capacity is < 1, if so exits without doing anything
         if new_capacity < 1:
             return
-        #If capacity is not prime, moves to the next prime
+        # If capacity is not prime, moves to the next prime
         if self._is_prime(new_capacity) is False:
             new_capacity = self._next_prime(new_capacity)
-        #saves the current buckets as old_buckets, sets capacity to new capacity, and initializes self.buckets as a new DA
+        # Saves the current buckets as old_buckets, sets capacity to new capacity, and initializes self.buckets as a new DA
         old_buckets = self._buckets
         self._capacity = new_capacity
         self._buckets = DynamicArray()
-        #Iterates through self._buckets and appends blank linked lists
+        # Iterates through self._buckets and appends blank linked lists
         i = 0
         while i < self._capacity:
             self._buckets.append(LinkedList())
             i += 1
         self._size = 0
-        #Iterates through old buckets, then iterates through the list at that index, appending each node to the new self.buckets
+        # Iterates through old buckets, then iterates through the list at that index, appending each node to the new self.buckets
         i = 0
         while i < old_buckets.length():
             for node in old_buckets[i]:

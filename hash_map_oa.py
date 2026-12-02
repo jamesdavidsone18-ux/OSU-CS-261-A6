@@ -87,25 +87,30 @@ class HashMap:
 
     def put(self, key: str, value: object) -> None:
         """
-        TODO: Write this implementation
+        This method updates a key/value pair in the hash map. If the given key already exists in the hash map, its
+        associated value must be replaced with the new value. If the given key is not in the hash map, a new key/value
+        pair is added
         """
+        # Takes table load and resizes if necessary
         if self.table_load() >= 0.5:
             self.resize_table(self._capacity * 2)
+        # Finds and saves destination index, checks the index for the given key
         initial_index = self._hash_function(key) % self._capacity
         index = initial_index
         j = 0
         first_tomb = None
         while self._buckets[index] is not None:
+            # If it finds a tombstone it saves the first tombstone index as first tomb, this will be used later if the key is not found
             if self._buckets[index].is_tombstone is True:
                 if first_tomb is None:
                     first_tomb = index
-
+            # If the key is found and the index is not a tombstone it updates the value of the index
             if self._buckets[index].key == key and self._buckets[index].is_tombstone is False:
                 self._buckets[index].value = value
                 return
             j+=1
             index = (initial_index + j * j) % self._capacity
-
+        # Places the new entry at first tomb if the key was not found, otherwise it places it at the appropriate index
         if first_tomb is not None:
             self._buckets[first_tomb] = HashEntry(key, value)
             self._size += 1
@@ -116,22 +121,29 @@ class HashMap:
 
     def resize_table(self, new_capacity: int) -> None:
         """
-        TODO: Write this implementation
+        This method changes the capacity of the underlying table. All active key/value pairs are put into the new
+        table, meaning all non-tombstone hash table links are rehashed. First checks that new_capacity is not less than
+        the current number of elements in the hash map; if so, the method does nothing. If new_capacity is valid, it
+        makes sure it is a prime number; if not, changes it to the next highest prime number.
         """
+        # Checks if new capacity is < size, if so exits without doing anything
         if new_capacity < self._size:
             return
-
+        # If capacity is not prime, moves to the next prime
         if self._is_prime(new_capacity) is False:
             new_capacity = self._next_prime(new_capacity)
-
+        # Saves the current buckets as old_buckets, sets capacity to new capacity, and initializes self.buckets as a new DA
         old_buckets = self._buckets
         self._capacity = new_capacity
         self._buckets = DynamicArray()
+        # Iterates through self._buckets and appends blank entries
         i = 0
         while i < self._capacity:
             self._buckets.append(None)
             i += 1
+        # Reverts size to 0
         self._size = 0
+        # Iterates through old buckets and puts all non-tombstone elements to the new hash map buckets
         i = 0
         while i < old_buckets.length():
             if old_buckets[i] is not None and old_buckets[i].is_tombstone is False:
@@ -140,14 +152,14 @@ class HashMap:
 
     def table_load(self) -> float:
         """
-        TODO: Write this implementation
+        This method returns the current hash table load factor.
         """
         result = self._size / self._capacity
         return result
 
     def empty_buckets(self) -> int:
         """
-        TODO: Write this implementation
+        This method returns the number of empty buckets in the hash table.
         """
         empty_count = 0
         i = 0
@@ -159,7 +171,8 @@ class HashMap:
 
     def get(self, key: str) -> object:
         """
-        TODO: Write this implementation
+        This method returns the value associated with the given key. If the key is not in the hash map,
+        the method returns None.
         """
 
         initial_index = self._hash_function(key) % self._capacity
@@ -177,7 +190,8 @@ class HashMap:
 
     def contains_key(self, key: str) -> bool:
         """
-        TODO: Write this implementation
+        This method returns True if the given key is in the hash map, otherwise it returns False.
+        An empty hash map does not contain any keys.
         """
         initial_index = self._hash_function(key) % self._capacity
         index = initial_index
@@ -192,7 +206,8 @@ class HashMap:
 
     def remove(self, key: str) -> None:
         """
-        TODO: Write this implementation
+        This method removes the given key and its associated value from the hash map.
+        If the key is not in the hash map, the method does nothing
         """
         initial_index = self._hash_function(key) % self._capacity
         index = initial_index
@@ -212,7 +227,7 @@ class HashMap:
         TODO: Write this implementation
         """
         new_da = DynamicArray()
-
+        # Iterates through buckets, stores the key and value in a tuple and appends that tuple to the new DA
         i = 0
         while i < self._buckets.length():
             if self._buckets[i] is not None and self._buckets[i].is_tombstone is False:
@@ -223,7 +238,7 @@ class HashMap:
 
     def clear(self) -> None:
         """
-        TODO: Write this implementation
+        This method clears the contents of the hash map. It does not change the underlying hash table capacity.
         """
 
         i = 0
@@ -234,14 +249,14 @@ class HashMap:
 
     def __iter__(self):
         """
-        TODO: Write this implementation
+        Creates iterator dunder method this method enables the hash map to iterate across itself.
         """
         self._index = 0
         return self
 
     def __next__(self):
         """
-        TODO: Write this implementation
+        This method will return the next item in the hash map, based on the current location of the iterator.
         """
 
         while self._index < self._capacity:
