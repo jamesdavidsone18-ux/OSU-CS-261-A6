@@ -90,13 +90,17 @@ class HashMap:
 
     def put(self, key: str, value: object) -> None:
         """
-        TODO: Write this implementation
+        This method updates a key/value pair in the hash map. If the given key already exists in the hash map, its
+        associated value must be replaced with the new value. If the given key is not in the hash map, a new key/value
+        pair is added.
         """
+        #Takes table load and resizes if necessary
         if self.table_load() >= 1:
              self.resize_table(self._capacity * 2)
-
+        #Finds and saves destination index, checks the index for the given key
         index = self._hash_function(key) % self._capacity
         result = self._buckets[index].contains(key)
+        #If the key already exists updates the value, else it inserts a new node to the LL
         if result is not None:
             result.value = value
         else:
@@ -106,22 +110,27 @@ class HashMap:
 
     def resize_table(self, new_capacity: int) -> None:
         """
-        TODO: Write this implementation
+        This method changes the capacity of the underlying table. All existing key/value pairs must be put into the
+        new table, the hash table links are rehashed. If new_capacity is 1 or more, checks to make sure it is a prime
+        number. If not, changes it to the next highest prime number.
         """
+        #Checks if new capacity is < 1, if so exits without doing anything
         if new_capacity < 1:
             return
-
+        #If capacity is not prime, moves to the next prime
         if self._is_prime(new_capacity) is False:
             new_capacity = self._next_prime(new_capacity)
-
+        #saves the current buckets as old_buckets, sets capacity to new capacity, and initializes self.buckets as a new DA
         old_buckets = self._buckets
         self._capacity = new_capacity
         self._buckets = DynamicArray()
+        #Iterates through self._buckets and appends blank linked lists
         i = 0
         while i < self._capacity:
             self._buckets.append(LinkedList())
             i += 1
         self._size = 0
+        #Iterates through old buckets, then iterates through the list at that index, appending each node to the new self.buckets
         i = 0
         while i < old_buckets.length():
             for node in old_buckets[i]:
@@ -130,14 +139,14 @@ class HashMap:
 
     def table_load(self) -> float:
         """
-        TODO: Write this implementation
+        This method returns the current hash table load factor.
         """
         result = self._size / self._capacity
         return result
 
     def empty_buckets(self) -> int:
         """
-        TODO: Write this implementation
+        This method returns the number of empty buckets in the hash table.
         """
         empty_count = 0
         i = 0
@@ -149,7 +158,8 @@ class HashMap:
 
     def get(self, key: str) -> object:
         """
-        TODO: Write this implementation
+        This method returns the value associated with the given key. If the key is not in the hash map,
+        the method returns None.
         """
         index = self._hash_function(key) % self._capacity
         result = self._buckets[index].contains(key)
@@ -161,7 +171,8 @@ class HashMap:
 
     def contains_key(self, key: str) -> bool:
         """
-        TODO: Write this implementation
+        This method returns True if the given key is in the hash map, otherwise it returns False.
+        An empty hash map does not contain any keys.
         """
         index = self._hash_function(key) % self._capacity
         result = self._buckets[index].contains(key)
@@ -172,7 +183,8 @@ class HashMap:
 
     def remove(self, key: str) -> None:
         """
-        TODO: Write this implementation
+        This method removes the given key and its associated value from the hash map.
+        If the key is not in the hash map, the method does nothing
         """
         index = self._hash_function(key) % self._capacity
         result = self._buckets[index].remove(key)
@@ -184,10 +196,10 @@ class HashMap:
 
     def get_keys_and_values(self) -> DynamicArray:
         """
-        TODO: Write this implementation
+        This method returns a dynamic array where each index contains a tuple of a key/value pair stored in the hash map.
         """
         new_da = DynamicArray()
-
+        # Iterates through buckets, then iterates through the list at that index, appending each node key and value to the new DA
         i = 0
         while i < self._buckets.length():
             for node in self._buckets[i]:
@@ -199,7 +211,7 @@ class HashMap:
 
     def clear(self) -> None:
         """
-        TODO: Write this implementation
+        This method clears the contents of the hash map. It does not change the underlying hash table capacity.
         """
 
         i = 0
@@ -212,10 +224,13 @@ class HashMap:
 
 def find_mode(da: DynamicArray) -> tuple[DynamicArray, int]:
     """
-    TODO: Write this implementation
+    This function will return a tuple containing, in this order, a dynamic array comprising the mode
+    (most frequently occurring) value(s) of the given array, and an integer representing the highest frequency of
+    occurrence for the mode value(s). If there is more than one value with the highest frequency, all values at that
+    frequency should be included in the array being returned (the order does not matter). If there is only one mode,
+    the dynamic array will only contain that value.
     """
-    # if you'd like to use a hash map,
-    # use this instance of your Separate Chaining HashMap
+    # Creates an SC hashmap instance
     map = HashMap()
     mode_freq = 0
     count = 0
@@ -223,9 +238,11 @@ def find_mode(da: DynamicArray) -> tuple[DynamicArray, int]:
     i = 0
     while i < da.length():
         current = map.get(da[i])
+        # if current is None the count reverts to 1, the indexed element and the current count is put into the new hashmap
         if current is None:
             count = 1
             map.put(da[i], count)
+        # adds one to the current count and puts the updated count of that element into the new map
         else:
             count = current + 1
             map.put(da[i], count)
@@ -236,6 +253,7 @@ def find_mode(da: DynamicArray) -> tuple[DynamicArray, int]:
     new_da = DynamicArray()
     i = 0
     while i < keys_and_vals.length():
+        # if the count associated with a given element matches the mode count it is appended to the new DA
         if keys_and_vals[i][1] == mode_freq:
             new_da.append(keys_and_vals[i][0])
         i+=1
